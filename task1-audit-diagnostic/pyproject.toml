@@ -23,6 +23,7 @@ dev = [
 testpaths = ["tests"]
 addopts = "-v --tb=short"
 pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning:pydantic"]
 
 [tool.setuptools.packages.find]
 where = ["."]

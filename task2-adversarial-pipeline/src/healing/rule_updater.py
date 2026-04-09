@@ -16,7 +16,7 @@ The rule updater also maintains a version history so we can:
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from src.agents.schemas import CypherConstraint
@@ -115,7 +115,7 @@ class RuleUpdater:
             "constraint_id": constraint.constraint_id,
             "constraint_type": constraint.constraint_type,
             "created_by": constraint.created_by,
-            "added_at": datetime.utcnow().isoformat(),
+            "added_at": datetime.now(timezone.utc).isoformat(),
             "description": constraint.description,
         })
 
@@ -124,5 +124,5 @@ class RuleUpdater:
             "action": "skipped",
             "constraint_type": constraint.constraint_type,
             "reason": reason,
-            "skipped_at": datetime.utcnow().isoformat(),
+            "skipped_at": datetime.now(timezone.utc).isoformat(),
         })

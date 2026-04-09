@@ -34,7 +34,7 @@ Data that NEVER flows through this protocol:
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
 
 from src.schema.metadata_schema import (
@@ -63,7 +63,7 @@ class SyncBatch:
         self.source_region = source_region
         self.max_size = max_size
         self.records: List[AnonymizedFailureRecord] = []
-        self.created_at = datetime.utcnow()
+        self.created_at = datetime.now(timezone.utc)
 
     def add(self, record: AnonymizedFailureRecord) -> bool:
         """
@@ -164,7 +164,7 @@ class RegionalSyncClient:
             "batch_id": batch.batch_id,
             "record_count": len(batch.records),
             "success": success,
-            "sent_at": datetime.utcnow().isoformat(),
+            "sent_at": datetime.now(timezone.utc).isoformat(),
         })
         return success
 
@@ -273,7 +273,7 @@ class CentralAggregator:
 
         stats = self._region_stats[key]
         stats["total_processed"] += len(records)
-        stats["last_received_at"] = datetime.utcnow().isoformat()
+        stats["last_received_at"] = datetime.now(timezone.utc).isoformat()
 
         for record in records:
             ft = record.get("failure_type", FailureType.NONE.value)
