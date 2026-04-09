@@ -1,0 +1,68 @@
+flowchart TD
+    subgraph BATCH["100,000 Document Batch"]
+        D1["Doc 1"]
+        D2["Doc 2 ⚠"]
+        D3["Doc 3"]
+        DOTS["... 99,997 other docs"]
+        D1 --> CONT1["Continue processing ✓"]
+        D3 --> CONT3["Continue processing ✓"]
+        DOTS --> CONT_ALL["Continue processing ✓"]
+    end
+
+    D2 --> CONFLICT
+
+    subgraph CONFLICT["Graph Conflict Detected"]
+        GC["GraphConflict\n{constraint_violated,\naffected_coordinates[],\noriginal_ocr_texts[]}"]
+    end
+
+    CONFLICT --> EXTRACT
+
+    subgraph EXTRACT["Coordinate Extraction"]
+        BBOX1["BoundingBox A\n(x=0.05, y=0.65, page=1)\n→ Treatment zone token"]
+        BBOX2["BoundingBox B\n(x=0.05, y=0.09, page=1)\n→ Patient DOB token"]
+        GC --> BBOX1
+        GC --> BBOX2
+    end
+
+    BBOX1 --> CROP1
+    BBOX2 --> CROP2
+
+    subgraph VLM_CALL["VLM Re-Scan (Targeted)"]
+        CROP1["Crop region A\n(5% padding)"]
+        CROP2["Crop region B\n(5% padding)"]
+        PROMPT["Context-aware prompt:\n'Graph expects age > 0.\nOCR read: 2026-03-15.\nPlease re-read this date.'"]
+        VLM["Claude Vision\nGPT-4V / Gemini"]
+        CROP1 & CROP2 --> PROMPT --> VLM
+        VLM_OUT["VLM response:\n{corrections: {'2026-03-15': '1986-03-15'}}"]
+        VLM --> VLM_OUT
+    end
+
+    VLM_OUT --> COMPARE
+
+    subgraph COMPARE["Comparison + Decision"]
+        CHECK{"VLM text\n≠ OCR text?"}
+        CHECK -->|"YES: OCR was wrong"| UPDATE
+        CHECK -->|"NO: Data genuinely anomalous"| FLAG
+    end
+
+    subgraph UPDATE["Record Update"]
+        PATCH["Patch DocumentRecord\nwith corrected text"]
+        REVALIDATE["Re-run GraphValidator\non corrected data"]
+        PATCH --> REVALIDATE
+        REVALIDATE --> REVALIDATE_OUT["Violations cleared ✓\nor new violations flagged"]
+    end
+
+    subgraph FLAG["Manual Review Queue"]
+        MANUAL["Flag for human review\nData is genuinely anomalous\nor possible fraud"]
+    end
+
+    NOTE1["⚠ CRITICAL INVARIANT:\nDoc 1, Doc 3, and all 99,997\nother docs are NEVER paused.\nThe batch continues unaffected."]
+
+    style BATCH fill:#e8f5e9,stroke:#388e3c
+    style CONFLICT fill:#fce4ec,stroke:#e53935
+    style EXTRACT fill:#fff3e0,stroke:#f57c00
+    style VLM_CALL fill:#e3f2fd,stroke:#1976d2
+    style COMPARE fill:#f3e5f5,stroke:#7b1fa2
+    style UPDATE fill:#e8f5e9,stroke:#388e3c
+    style FLAG fill:#fff9c4,stroke:#f9a825
+    style NOTE1 fill:#ffcdd2,stroke:#e53935,stroke-width:2px

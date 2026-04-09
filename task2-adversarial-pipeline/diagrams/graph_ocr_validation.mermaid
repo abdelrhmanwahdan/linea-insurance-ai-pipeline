@@ -1,0 +1,37 @@
+flowchart TD
+    DOC["Scanned Document\n(OCR output)"]
+    DOC --> EXTRACT["Extract structured data\n{patient, policy, claim,\ndrugs, procedures}"]
+
+    EXTRACT --> LOAD["Load into\nDocumentRecord"]
+    LOAD --> VALIDATE["GraphValidator\n.validate_document(doc)"]
+
+    VALIDATE --> R1["RULE: AGE_IMPOSSIBILITY\nage < 0 or age > 130"]
+    VALIDATE --> R2["RULE: DRUG_DOSAGE\ndose > 1.5x max daily"]
+    VALIDATE --> R3["RULE: TEMPORAL_CONFLICT\nclaim outside policy period"]
+    VALIDATE --> R4["RULE: POLICY_VERSION\ndoc version ≠ RAG version"]
+    VALIDATE --> R5["RULE: FINANCIAL_ANOMALY\namount > 10x typical max"]
+    VALIDATE --> R_DYN["DYNAMIC RULES\n(auto-added by post-mortem)"]
+
+    R1 & R2 & R3 & R4 & R5 & R_DYN --> CONFLICTS["List[GraphConflict]\nsorted by severity"]
+
+    CONFLICTS --> CHECK{"Any\nconflicts?"}
+
+    CHECK -->|"NO violations"| PASS["Document passes\ngraph validation\nContinue to Adjuster"]
+
+    CHECK -->|"YES violations"| ROUTE_SEVERITY{"Severity?"}
+
+    ROUTE_SEVERITY -->|"CRITICAL\n(age < 0, etc.)"| ADVERSARY["Adversary Agent\nattacks adjudication\nwith graph evidence"]
+
+    ROUTE_SEVERITY -->|"HIGH\n(dosage, financial)"| ADVERSARY
+
+    ROUTE_SEVERITY -->|"MEDIUM / LOW"| FLAG_ADJ["Flag for adjudicator\nreview — include in\nAdjudicationResult"]
+
+    ADVERSARY --> ARBITER["Arbiter evaluates\nifviolation is real"]
+    ARBITER -->|"Confirmed"| POST_MORTEM["Post-Mortem Agent\ngenerates new rule"]
+    POST_MORTEM --> NEO4J["New ConstraintRule\nwritten to Neo4j"]
+    NEO4J --> VALIDATE
+
+    style VALIDATE fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style R_DYN fill:#fff3e0,stroke:#f57c00,stroke-dasharray:5 5
+    style NEO4J fill:#f3e5f5,stroke:#7b1fa2
+    style PASS fill:#e8f5e9,stroke:#388e3c

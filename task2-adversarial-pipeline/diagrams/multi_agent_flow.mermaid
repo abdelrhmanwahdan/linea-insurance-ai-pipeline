@@ -1,0 +1,69 @@
+flowchart TD
+    START(["New Claim Document"])
+    START --> ADJ
+
+    subgraph ADJ_NODE["Adjuster Agent"]
+        ADJ["adjudicate(doc, policy)"]
+        ADJ_OUT["AdjudicationResult\n{decision, reasoning_chain,\ncited_evidence, confidence}"]
+        ADJ --> ADJ_OUT
+    end
+
+    ADJ_OUT --> ROUTE1{"Route:\nEscalate?"}
+    ROUTE1 -->|"decision=ESCALATE OR\nconfidence < 0.7 OR\namount > 50k"| ADV_NODE
+    ROUTE1 -->|"High confidence\nAPPROVE/DENY"| TERMINAL_PASS
+
+    subgraph ADV_NODE["Adversary Agent (Red Team)"]
+        ADV["attack(adjudication, doc, policy)"]
+        A1["Low confidence\nevidence attack"]
+        A2["Policy version\nchallenge"]
+        A3["Patient age\nimpossibility check"]
+        A4["Drug dosage\nclinical limit check"]
+        A5["Financial anomaly\ncheck (50x range)"]
+        A6["Knowledge Graph\nconstraint violations"]
+        ADV --> A1 & A2 & A3 & A4 & A5 & A6
+        ADV_OUT["AdversarialReport\n{vulnerabilities[],\nattack_success,\nrecommended_override}"]
+        A1 & A2 & A3 & A4 & A5 & A6 --> ADV_OUT
+    end
+
+    ADV_OUT --> ROUTE2{"Route:\nAttack\nsucceeded?"}
+    ROUTE2 -->|"NO\nNo critical issues"| TERMINAL_PASS
+    ROUTE2 -->|"YES\nCRITICAL or HIGH\nvulnerabilities found"| ARB_NODE
+
+    subgraph ARB_NODE["Arbiter Agent"]
+        ARB["arbitrate(adjudication,\nadversarial_report)"]
+        SCORE["Score adversary\nattack vs adjuster\ndefense"]
+        ARB --> SCORE
+        ARB_OUT["ArbitrationResult\n{upholds_original,\nfinal_decision,\npost_mortem_required}"]
+        SCORE --> ARB_OUT
+    end
+
+    ARB_OUT --> ROUTE3{"Post-mortem\nrequired?"}
+    ROUTE3 -->|"NO\nAdjuster upheld"| TERMINAL_PASS
+    ROUTE3 -->|"YES\nFailure confirmed"| PM_NODE
+
+    subgraph PM_NODE["Post-Mortem Agent (Self-Healing)"]
+        PM["analyze(arbitration,\nadjudication, report, doc)"]
+        PM1["1. Classify\nfailure type"]
+        PM2["2. Extract\naffected coordinates"]
+        PM3["3. Generate root\ncause explanation"]
+        PM4["4. Extract generalized\nfailure pattern"]
+        PM5["5. Generate new\nCypher constraint"]
+        PM6["6. Write to Neo4j\nvia RuleUpdater"]
+        PM7["7. Store pattern\nin vector store"]
+        PM8["8. Trigger targeted\nVLM rescan"]
+        PM --> PM1 --> PM2 --> PM3 --> PM4 --> PM5 --> PM6 --> PM7 --> PM8
+        PM_OUT["PostMortemReport\n{failure_type, pattern,\nnew_constraint,\nremediation}"]
+        PM8 --> PM_OUT
+    end
+
+    PM_OUT --> TERMINAL_HEAL
+
+    TERMINAL_PASS(["Final Decision\nAPPROVE / DENY / FLAG"])
+    TERMINAL_HEAL(["System Updated\nFuture docs protected\n+ VLM rescan triggered"])
+
+    style ADJ_NODE fill:#e8f5e9,stroke:#388e3c
+    style ADV_NODE fill:#fce4ec,stroke:#e53935
+    style ARB_NODE fill:#e3f2fd,stroke:#1976d2
+    style PM_NODE fill:#fff3e0,stroke:#f57c00
+    style TERMINAL_HEAL fill:#f3e5f5,stroke:#7b1fa2
+    style TERMINAL_PASS fill:#e8f5e9,stroke:#388e3c

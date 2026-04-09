@@ -1,0 +1,29 @@
+flowchart TD
+    DOC["Scanned Claim Document\n(100k/day)"]
+
+    DOC --> US["UncertaintyScorer\nU(doc) = w1·S_ocr + w2·S_layout\n       + w3·S_language + w4·S_policy"]
+
+    US --> ROUTER{"Traffic Router\nU vs threshold T"}
+
+    ROUTER -->|"U < T\n~90% of docs"| FAST["Fast Rail Pipeline\nStandard OCR + RAG\n$0.001/doc · 450ms"]
+    ROUTER -->|"U ≥ T\n~10% of docs"| VLM["VLM Consensus Pipeline\nGPT-4V + Claude Vision + Gemini\n$0.025/doc · 3.5s"]
+    ROUTER -->|"CB = OPEN\n100% override"| VLM
+
+    FAST --> VALID_F{"Passes\nvalidation?"}
+    VLM --> VOTE{"Consensus\nscore ≥ 0.70?"}
+
+    VALID_F -->|"Yes (93% of fast-rail)"| OUT["Adjudication Output\nApproved / Denied / Flagged"]
+    VALID_F -->|"No"| VLM
+
+    VOTE -->|"Yes (99.5%)"| OUT
+    VOTE -->|"No (all 3 disagree)"| MAN["Manual Review Queue\n$2.50/doc"]
+
+    OUT --> MON["Langfuse Monitor\n15-min accuracy windows"]
+    MON --> CB["Circuit Breaker\nCLOSED / OPEN / HALF_OPEN"]
+    CB -->|"Accuracy < 95% × 2"| ROUTER
+
+    style FAST fill:#e8f5e9,stroke:#388e3c
+    style VLM fill:#e3f2fd,stroke:#1976d2
+    style MAN fill:#fff9c4,stroke:#f9a825
+    style CB fill:#fce4ec,stroke:#e53935
+    style OUT fill:#f3e5f5,stroke:#7b1fa2

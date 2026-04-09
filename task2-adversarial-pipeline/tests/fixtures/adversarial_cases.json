@@ -1,0 +1,75 @@
+[
+  {
+    "_name": "RAG policy version mismatch — wrong year retrieved",
+    "document_id": "doc-adv-001",
+    "claim_id": "CLM-ADV-001",
+    "patient_id": "P010",
+    "patient_name": "Sara Al-Mahmoud",
+    "patient_dob": "1988-11-30",
+    "claim_date": "2024-05-10",
+    "claim_amount": 2400.00,
+    "extracted_policy_version": "POL-2018-DENTAL-RIDER",
+    "rag_policy_version": "POL-2025-STANDARD",
+    "policy_effective_date": "2025-01-01",
+    "policy_expiry_date": "2026-12-31",
+    "procedure_codes": ["D3330"],
+    "procedure_cost_ranges": {"D3330": [700, 1500]},
+    "drugs": [],
+    "tokens": [
+      {"id": "t1", "text": "Sara Al-Mahmoud", "confidence": 0.91, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.45, "y_max": 0.07, "page_number": 1, "confidence": 0.91}},
+      {"id": "t2", "text": "POL-2018-DENTAL-RIDER", "confidence": 0.86, "zone": "policy_ref",
+       "bbox": {"x_min": 0.05, "y_min": 0.27, "x_max": 0.45, "y_max": 0.30, "page_number": 1, "confidence": 0.86}}
+    ]
+  },
+  {
+    "_name": "Low confidence evidence — ghost OCR from stamp overlay",
+    "document_id": "doc-adv-002",
+    "claim_id": "CLM-ADV-002",
+    "patient_id": "P011",
+    "patient_name": "Youssef Al-Qadri",
+    "patient_dob": "1972-04-15",
+    "claim_date": "2024-03-20",
+    "claim_amount": 950.00,
+    "extracted_policy_version": "POL-2021-DENTAL",
+    "rag_policy_version": "POL-2021-DENTAL",
+    "policy_effective_date": "2021-01-01",
+    "policy_expiry_date": "2030-12-31",
+    "procedure_codes": ["D2740"],
+    "procedure_cost_ranges": {"D2740": [800, 1800]},
+    "drugs": [],
+    "tokens": [
+      {"id": "t1", "text": "Youssef", "confidence": 0.25, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.20, "y_max": 0.07, "page_number": 1, "confidence": 0.25}},
+      {"id": "t2", "text": "Al-Qadri", "confidence": 0.22, "zone": "patient_info",
+       "bbox": {"x_min": 0.21, "y_min": 0.05, "x_max": 0.40, "y_max": 0.07, "page_number": 1, "confidence": 0.22}},
+      {"id": "t3", "text": "950.00", "confidence": 0.29, "zone": "cost",
+       "bbox": {"x_min": 0.05, "y_min": 0.82, "x_max": 0.25, "y_max": 0.85, "page_number": 1, "confidence": 0.29}}
+    ]
+  },
+  {
+    "_name": "Drug dosage 20x max — decimal misread",
+    "document_id": "doc-adv-003",
+    "claim_id": "CLM-ADV-003",
+    "patient_id": "P012",
+    "patient_name": "Layla Al-Masri",
+    "patient_dob": "1965-08-25",
+    "claim_date": "2024-04-15",
+    "claim_amount": 620.00,
+    "extracted_policy_version": "POL-2022-COMPREHENSIVE",
+    "rag_policy_version": "POL-2022-COMPREHENSIVE",
+    "policy_effective_date": "2022-01-01",
+    "policy_expiry_date": "2030-12-31",
+    "procedure_codes": ["99214"],
+    "procedure_cost_ranges": {"99214": [150, 400]},
+    "drugs": [
+      {"name": "Warfarin", "prescribed_dose_mg": 200, "max_daily_dose_mg": 10}
+    ],
+    "tokens": [
+      {"id": "t1", "text": "Layla Al-Masri", "confidence": 0.93, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.45, "y_max": 0.07, "page_number": 1, "confidence": 0.93}},
+      {"id": "t2", "text": "200mg Warfarin", "confidence": 0.72, "zone": "treatment",
+       "bbox": {"x_min": 0.05, "y_min": 0.65, "x_max": 0.45, "y_max": 0.68, "page_number": 1, "confidence": 0.72}}
+    ]
+  }
+]

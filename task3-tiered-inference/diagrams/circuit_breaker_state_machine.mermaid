@@ -1,0 +1,35 @@
+stateDiagram-v2
+    [*] --> CLOSED
+
+    CLOSED --> CLOSED : accuracy ≥ 95%\n(normal operation)
+
+    CLOSED --> OPEN : accuracy < 95%\nfor 2 consecutive windows\n\nActions:\n• All traffic → VLM consensus\n• Post-mortem agent activated\n• On-call engineer alerted
+
+    OPEN --> OPEN : window received\n(no transitions until timeout)
+
+    OPEN --> HALF_OPEN : 30 min elapsed\nOR manual override\n(e.g., post-mortem complete)
+
+    HALF_OPEN --> HALF_OPEN : accuracy ≥ 98%\n(only 1 good window so far)
+
+    HALF_OPEN --> CLOSED : accuracy ≥ 98%\nfor 2 consecutive windows\n\nActions:\n• Restore normal routing\n• Update threshold T\n• Log recovery
+
+    HALF_OPEN --> OPEN : accuracy < 95%\nin ANY window\n\nActions:\n• Return to emergency mode\n• Re-run post-mortem
+
+    note right of CLOSED
+        Normal routing:
+        ~90% Fast Rail
+        ~10% VLM Consensus
+    end note
+
+    note right of OPEN
+        Emergency routing:
+        100% VLM Consensus
+        Cost: $2,500/day peak
+    end note
+
+    note right of HALF_OPEN
+        Test routing:
+        50% Fast Rail
+        50% VLM Consensus
+        Cost: ~$1,300/day
+    end note

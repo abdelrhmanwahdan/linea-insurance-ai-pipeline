@@ -1,0 +1,112 @@
+{
+  "_description": "Simulated accuracy decay event — mirrors the 2:00 PM scenario from the spec",
+  "scenario_name": "hospital_format_change",
+  "root_cause": "New document format from Al-Noor Medical Center introduced 2024-06-15. Double-column layout with merged header fields causes OCR to read across columns.",
+  "windows": [
+    {
+      "window_id": 1,
+      "timestamp_label": "13:00",
+      "accuracy": 0.989,
+      "vlm_ratio": 0.102,
+      "avg_uncertainty": 0.38,
+      "doc_count": 1250,
+      "alert_level": "OK"
+    },
+    {
+      "window_id": 2,
+      "timestamp_label": "13:15",
+      "accuracy": 0.987,
+      "vlm_ratio": 0.103,
+      "avg_uncertainty": 0.39,
+      "doc_count": 1248,
+      "alert_level": "OK"
+    },
+    {
+      "window_id": 3,
+      "timestamp_label": "13:30",
+      "accuracy": 0.984,
+      "vlm_ratio": 0.105,
+      "avg_uncertainty": 0.40,
+      "doc_count": 1252,
+      "alert_level": "OK"
+    },
+    {
+      "window_id": 4,
+      "timestamp_label": "13:45",
+      "accuracy": 0.979,
+      "vlm_ratio": 0.108,
+      "avg_uncertainty": 0.42,
+      "doc_count": 1247,
+      "alert_level": "OK"
+    },
+    {
+      "window_id": 5,
+      "timestamp_label": "14:00",
+      "accuracy": 0.955,
+      "vlm_ratio": 0.115,
+      "avg_uncertainty": 0.48,
+      "doc_count": 1251,
+      "alert_level": "WARNING",
+      "event": "Threshold T lowered by 0.05 (dynamic adjustment). Warning alert sent."
+    },
+    {
+      "window_id": 6,
+      "timestamp_label": "14:15",
+      "accuracy": 0.942,
+      "vlm_ratio": 0.182,
+      "avg_uncertainty": 0.54,
+      "doc_count": 1249,
+      "alert_level": "CRITICAL",
+      "event": "Circuit breaker tripped to OPEN. ALL documents routed to VLM. Emergency alert sent."
+    },
+    {
+      "window_id": 7,
+      "timestamp_label": "14:30",
+      "accuracy": 0.991,
+      "vlm_ratio": 1.0,
+      "avg_uncertainty": 0.57,
+      "doc_count": 1253,
+      "alert_level": "OK",
+      "event": "All VLM mode. Accuracy recovers. Post-mortem agent running."
+    },
+    {
+      "window_id": 8,
+      "timestamp_label": "14:45",
+      "accuracy": 0.993,
+      "vlm_ratio": 1.0,
+      "avg_uncertainty": 0.56,
+      "doc_count": 1248,
+      "alert_level": "OK",
+      "event": "Post-mortem complete: new rule generated for double-column merged headers. Transition to HALF_OPEN."
+    },
+    {
+      "window_id": 9,
+      "timestamp_label": "15:00",
+      "accuracy": 0.982,
+      "vlm_ratio": 0.5,
+      "avg_uncertainty": 0.45,
+      "doc_count": 1250,
+      "alert_level": "OK",
+      "event": "HALF_OPEN mode: 50/50 split. Accuracy good."
+    },
+    {
+      "window_id": 10,
+      "timestamp_label": "15:15",
+      "accuracy": 0.985,
+      "vlm_ratio": 0.5,
+      "avg_uncertainty": 0.44,
+      "doc_count": 1251,
+      "alert_level": "OK",
+      "event": "2 consecutive good windows in HALF_OPEN. Transition to CLOSED with updated T=0.68."
+    }
+  ],
+  "resolution": {
+    "root_cause": "OCR serialization gore on new double-column format from Al-Noor Medical Center",
+    "new_rule_generated": "COLUMN_MERGE_DETECTION",
+    "new_threshold": 0.68,
+    "total_downtime_minutes": 45,
+    "docs_affected": 3750,
+    "docs_rerouted_to_vlm": 3750,
+    "batch_was_restarted": false
+  }
+}

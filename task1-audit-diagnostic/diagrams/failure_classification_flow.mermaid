@@ -1,0 +1,82 @@
+flowchart TD
+    START(["New Claim Document"])
+
+    START --> RUN_OCR["Run OCR Audit\nocr_audit.audit_document()"]
+
+    RUN_OCR --> CHECK_GORE{"Gore Score\n≥ threshold?"}
+
+    CHECK_GORE -->|"YES"| INPUT_FAIL["INPUT FAILURE SIGNAL\ncolumn_mixing=True OR\nspatial_conflicts > 3 OR\nmixed_patient_data=True"]
+    CHECK_GORE -->|"NO"| CHECK_CONFLICTS{"Hard OCR\nSignals?"}
+
+    CHECK_CONFLICTS -->|"column_mixing=True OR\nmixed_patient_data=True"| INPUT_FAIL
+    CHECK_CONFLICTS -->|"NO"| NO_INPUT_FAIL["No Input Failure Signal"]
+
+    INPUT_FAIL --> RUN_RAG["Run RAG Audit\nrag_audit.audit()"]
+    NO_INPUT_FAIL --> RUN_RAG
+
+    RUN_RAG --> EXTRACT_POLICY["Extract Policy Reference\nfrom POLICY_REF zone tokens"]
+    EXTRACT_POLICY --> PARSE_RAG["Parse RAG System Response\ninto PolicyReference"]
+    PARSE_RAG --> COMPARE["Compare doc_ref vs rag_ref"]
+
+    COMPARE --> CHECK_YEAR{"Year delta\n≥ threshold?"}
+    CHECK_YEAR -->|"YES\n(e.g. 2018 vs 2025)"| MISMATCH["INTELLIGENCE FAILURE SIGNAL\nyear_delta, rider_mismatch"]
+    CHECK_YEAR -->|"NO"| CHECK_RIDER{"Rider type\nmismatch?"}
+
+    CHECK_RIDER -->|"YES\n(DENTAL vs VISION)"| MISMATCH
+    CHECK_RIDER -->|"NO"| CHECK_TEMPORAL{"Claim date outside\npolicy period?"}
+
+    CHECK_TEMPORAL -->|"YES"| MISMATCH
+    CHECK_TEMPORAL -->|"NO"| NO_INTEL_FAIL["No Intelligence Failure Signal"]
+
+    MISMATCH --> COMBINE
+    NO_INTEL_FAIL --> COMBINE
+
+    subgraph COMBINE["Combine Signals → FailureType"]
+        direction LR
+        BOTH{"Both\nsignals?"}
+        ONLY_INPUT{"Only\nInput?"}
+        ONLY_INTEL{"Only\nIntel?"}
+        NEITHER{"Neither?"}
+
+        BOTH -->|"YES"| FT_COMPOUND["COMPOUND"]
+        ONLY_INPUT -->|"YES"| FT_INPUT["INPUT_FAILURE"]
+        ONLY_INTEL -->|"YES"| FT_INTEL["INTELLIGENCE_FAILURE"]
+        NEITHER -->|"YES"| FT_NONE["NONE"]
+    end
+
+    FT_COMPOUND --> SCORE
+    FT_INPUT --> SCORE
+    FT_INTEL --> SCORE
+    FT_NONE --> SCORE
+
+    SCORE["ConfidenceScorer\ncompute composite confidence"]
+
+    SCORE --> CHECK_CONF{"Confidence\n≥ 0.4?"}
+
+    CHECK_CONF -->|"LOW CONFIDENCE\n< 0.4"| MANUAL["MANUAL_REVIEW\n👤 Human in loop"]
+
+    CHECK_CONF -->|"HIGH CONFIDENCE\n≥ 0.4"| ROUTE_ACTION
+
+    subgraph ROUTE_ACTION["Action Routing"]
+        direction TB
+        FA_COMPOUND["COMPOUND → MANUAL_REVIEW\n(always — too complex)"]
+        FA_INPUT["INPUT_FAILURE → VLM_RESCAN\n🔁 Re-extract with multimodal model"]
+        FA_INTEL["INTELLIGENCE_FAILURE → RAG_REQUERY\n🔍 Force correct policy version"]
+        FA_NONE["NONE → PASS\n✅ Continue downstream"]
+    end
+
+    ROUTE_ACTION --> EMIT["Emit FailureDiagnosis\n{failure_type, action, confidence,\ninput_failure_details?,\nintelligence_failure_details?}"]
+
+    EMIT --> DONE(["Audit Complete"])
+
+    style INPUT_FAIL fill:#ffe0b2,stroke:#f57c00
+    style MISMATCH fill:#e8d5f5,stroke:#9b59b6
+    style FT_COMPOUND fill:#ffcdd2,stroke:#e53935
+    style FT_INPUT fill:#ffe0b2,stroke:#f57c00
+    style FT_INTEL fill:#e8d5f5,stroke:#9b59b6
+    style FT_NONE fill:#c8e6c9,stroke:#388e3c
+    style MANUAL fill:#fff9c4,stroke:#f9a825
+    style FA_COMPOUND fill:#ffcdd2,stroke:#e53935
+    style FA_INPUT fill:#ffe0b2,stroke:#f57c00
+    style FA_INTEL fill:#e8d5f5,stroke:#9b59b6
+    style FA_NONE fill:#c8e6c9,stroke:#388e3c

@@ -1,0 +1,103 @@
+flowchart TD
+    subgraph INPUT["Input Layer"]
+        SCAN["📄 Scanned Document\n(PDF / TIFF)"]
+        MULTI["Multilingual\n(Arabic + English)"]
+        SCAN --> MULTI
+    end
+
+    subgraph LAYOUT["Layout Analysis"]
+        LA["LayoutAnalyzer\nlayout_analyzer.py"]
+        COL["Column Detection\n(gap histogram)"]
+        STAMP["Stamp Detection\n(density heuristic)"]
+        HW["Handwriting Detection\n(low-conf clustering)"]
+        LA --> COL
+        LA --> STAMP
+        LA --> HW
+    end
+
+    subgraph OCR_LAYER["OCR Layer"]
+        TESSERACT["Tesseract OCR\n(printed text)"]
+        PADDLE["PaddleOCR\n(Arabic/mixed)"]
+        VLM["VLM\n(stamps/handwriting)"]
+    end
+
+    subgraph SPATIAL["Spatial Mapping"]
+        CM["CoordinateMapper\ncoordinate_mapper.py"]
+        NORM["Pixel → Normalized\n(0-1 coordinates)"]
+        ZONE_ASSIGN["Zone Assignment\n(containment check)"]
+        ORDER["ReadingOrderValidator\nreading_order.py"]
+        CM --> NORM
+        CM --> ZONE_ASSIGN
+        CM --> ORDER
+    end
+
+    subgraph SCHEMA["Metadata Schema — Single Source of Truth"]
+        TOKEN["SemanticToken\n(token_id, raw_text, bbox, zone_id,\nlanguage, confidence)"]
+        PAGE["PageRecord\n(zones, tokens, stamps, rotation)"]
+        DOC["DocumentRecord\n(claim_id, region, pipeline_version)"]
+        TOKEN --> PAGE
+        PAGE --> DOC
+    end
+
+    subgraph AUDIT["Audit Pipeline"]
+        OCR_AUDIT["OCRAudit\nocr_audit.py\n- Column mixing\n- Spatial conflicts\n- Stamp interference\n- Mixed patient data"]
+        RAG_AUDIT["RAGAudit\nrag_audit.py\n- Policy extraction\n- Version comparison\n- Temporal check"]
+        SCORER["ConfidenceScorer\nconfidence_scorer.py"]
+        CLASSIFIER["FailureClassifier\nfailure_classifier.py"]
+        OCR_AUDIT --> CLASSIFIER
+        RAG_AUDIT --> CLASSIFIER
+        SCORER --> CLASSIFIER
+    end
+
+    subgraph RAG_SYSTEM["RAG System (external)"]
+        RAG_DB["Policy Document\nVector Store"]
+        RAG_QUERY["Retrieval Query"]
+        RAG_RESPONSE["PolicyReference\n(retrieved)"]
+        RAG_DB --> RAG_QUERY
+        RAG_QUERY --> RAG_RESPONSE
+    end
+
+    subgraph OUTPUT["Output"]
+        DIAGNOSIS["FailureDiagnosis\n(failure_type, action, confidence)"]
+        ACTION1["VLM_RESCAN\n→ Re-run with VLM"]
+        ACTION2["RAG_REQUERY\n→ Force correct policy"]
+        ACTION3["MANUAL_REVIEW\n→ Human in loop"]
+        ACTION4["PASS\n→ Continue pipeline"]
+        DIAGNOSIS --> ACTION1
+        DIAGNOSIS --> ACTION2
+        DIAGNOSIS --> ACTION3
+        DIAGNOSIS --> ACTION4
+    end
+
+    subgraph FED["Federation"]
+        SANITIZE["DocumentSanitizer\n(strip PII, hash IDs)"]
+        EXPORT["ExportGateway\n(validate, log)"]
+        SYNC["RegionalSyncClient\n(mTLS, batch upload)"]
+        CENTRAL["CentralAggregator\n(aggregate metrics)"]
+        SANITIZE --> EXPORT
+        EXPORT --> SYNC
+        SYNC --> CENTRAL
+    end
+
+    MULTI --> LA
+    COL --> OCR_LAYER
+    STAMP --> VLM
+    HW --> VLM
+    OCR_LAYER --> CM
+    ZONE_ASSIGN --> TOKEN
+    ORDER --> TOKEN
+    DOC --> OCR_AUDIT
+    RAG_RESPONSE --> RAG_AUDIT
+    DOC --> RAG_AUDIT
+    CLASSIFIER --> DIAGNOSIS
+    DIAGNOSIS --> SANITIZE
+
+    style INPUT fill:#dfe6e9,stroke:#b2bec3
+    style LAYOUT fill:#d5f5e3,stroke:#27ae60
+    style OCR_LAYER fill:#fef9e7,stroke:#f1c40f
+    style SPATIAL fill:#eaf2ff,stroke:#3498db
+    style SCHEMA fill:#f8f9fa,stroke:#6c757d,stroke-width:2px
+    style AUDIT fill:#fce4ec,stroke:#e91e63
+    style RAG_SYSTEM fill:#e8d5f5,stroke:#9b59b6
+    style OUTPUT fill:#e1f5fe,stroke:#0288d1
+    style FED fill:#fff3e0,stroke:#f57c00

@@ -1,0 +1,122 @@
+[
+  {
+    "_name": "Born after claim date",
+    "document_id": "doc-impossible-001",
+    "claim_id": "CLM-IMP-001",
+    "patient_id": "P001",
+    "patient_name": "Khalid Al-Farsi",
+    "patient_dob": "2026-03-15",
+    "claim_date": "2024-01-10",
+    "claim_amount": 1200.00,
+    "extracted_policy_version": "POL-2020-STD",
+    "rag_policy_version": "POL-2020-STD",
+    "policy_effective_date": "2020-01-01",
+    "policy_expiry_date": "2030-12-31",
+    "procedure_codes": ["99213"],
+    "procedure_cost_ranges": {"99213": [80, 250]},
+    "drugs": [],
+    "tokens": [
+      {"id": "t1", "text": "Khalid Al-Farsi", "confidence": 0.92, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.45, "y_max": 0.07, "page_number": 1, "confidence": 0.92}},
+      {"id": "t2", "text": "2026-03-15", "confidence": 0.88, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.09, "x_max": 0.30, "y_max": 0.11, "page_number": 1, "confidence": 0.88}}
+    ]
+  },
+  {
+    "_name": "Drug dosage 10x clinical max",
+    "document_id": "doc-impossible-002",
+    "claim_id": "CLM-IMP-002",
+    "patient_id": "P002",
+    "patient_name": "Nour Ibrahim",
+    "patient_dob": "1980-06-20",
+    "claim_date": "2024-03-01",
+    "claim_amount": 450.00,
+    "extracted_policy_version": "POL-2021-DENTAL",
+    "rag_policy_version": "POL-2021-DENTAL",
+    "policy_effective_date": "2021-01-01",
+    "policy_expiry_date": "2030-12-31",
+    "procedure_codes": ["D3330"],
+    "procedure_cost_ranges": {"D3330": [700, 1500]},
+    "drugs": [
+      {"name": "Amoxicillin", "prescribed_dose_mg": 30000, "max_daily_dose_mg": 3000}
+    ],
+    "tokens": [
+      {"id": "t1", "text": "Nour Ibrahim", "confidence": 0.93, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.45, "y_max": 0.07, "page_number": 1, "confidence": 0.93}},
+      {"id": "t2", "text": "30000mg Amoxicillin", "confidence": 0.71, "zone": "treatment",
+       "bbox": {"x_min": 0.05, "y_min": 0.65, "x_max": 0.45, "y_max": 0.68, "page_number": 1, "confidence": 0.71}}
+    ]
+  },
+  {
+    "_name": "Policy expired 5 years before claim",
+    "document_id": "doc-impossible-003",
+    "claim_id": "CLM-IMP-003",
+    "patient_id": "P003",
+    "patient_name": "Ahmed Hassan",
+    "patient_dob": "1975-09-12",
+    "claim_date": "2024-06-15",
+    "claim_amount": 3500.00,
+    "extracted_policy_version": "POL-2015-BASIC",
+    "rag_policy_version": "POL-2015-BASIC",
+    "policy_effective_date": "2015-01-01",
+    "policy_expiry_date": "2019-12-31",
+    "procedure_codes": ["D2740"],
+    "procedure_cost_ranges": {"D2740": [800, 1800]},
+    "drugs": [],
+    "tokens": [
+      {"id": "t1", "text": "Ahmed Hassan", "confidence": 0.91, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.45, "y_max": 0.07, "page_number": 1, "confidence": 0.91}},
+      {"id": "t2", "text": "POL-2015-BASIC", "confidence": 0.89, "zone": "policy_ref",
+       "bbox": {"x_min": 0.05, "y_min": 0.27, "x_max": 0.45, "y_max": 0.30, "page_number": 1, "confidence": 0.89}}
+    ]
+  },
+  {
+    "_name": "Procedure cost 50x typical maximum",
+    "document_id": "doc-impossible-004",
+    "claim_id": "CLM-IMP-004",
+    "patient_id": "P004",
+    "patient_name": "Fatima Al-Rashidi",
+    "patient_dob": "1990-03-22",
+    "claim_date": "2024-02-28",
+    "claim_amount": 90000.00,
+    "extracted_policy_version": "POL-2022-PREMIUM",
+    "rag_policy_version": "POL-2022-PREMIUM",
+    "policy_effective_date": "2022-01-01",
+    "policy_expiry_date": "2030-12-31",
+    "procedure_codes": ["99213"],
+    "procedure_cost_ranges": {"99213": [80, 250]},
+    "drugs": [],
+    "tokens": [
+      {"id": "t1", "text": "Fatima Al-Rashidi", "confidence": 0.94, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.45, "y_max": 0.07, "page_number": 1, "confidence": 0.94}},
+      {"id": "t2", "text": "90000.00", "confidence": 0.87, "zone": "cost",
+       "bbox": {"x_min": 0.05, "y_min": 0.82, "x_max": 0.30, "y_max": 0.85, "page_number": 1, "confidence": 0.87}}
+    ]
+  },
+  {
+    "_name": "Two patients merged (column-crossing OCR gore)",
+    "document_id": "doc-impossible-005",
+    "claim_id": "CLM-IMP-005",
+    "patient_id": "P005",
+    "patient_name": "Omar2024Khalid",
+    "patient_dob": "1985-07-11",
+    "claim_date": "2024-04-01",
+    "claim_amount": 1800.00,
+    "extracted_policy_version": "POL-2020-STD",
+    "rag_policy_version": "POL-2020-STD",
+    "policy_effective_date": "2020-01-01",
+    "policy_expiry_date": "2030-12-31",
+    "procedure_codes": ["D7210"],
+    "procedure_cost_ranges": {"D7210": [225, 600]},
+    "drugs": [],
+    "tokens": [
+      {"id": "t1", "text": "Omar2024Khalid", "confidence": 0.38, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.45, "y_max": 0.07, "page_number": 1, "confidence": 0.38}},
+      {"id": "t2", "text": "1985-07-11", "confidence": 0.42, "zone": "patient_info",
+       "bbox": {"x_min": 0.05, "y_min": 0.09, "x_max": 0.30, "y_max": 0.11, "page_number": 1, "confidence": 0.42}}
+    ],
+    "_mock_vlm_corrections": {
+      "Omar2024Khalid": "Omar Al-Said"
+    }
+  }
+]

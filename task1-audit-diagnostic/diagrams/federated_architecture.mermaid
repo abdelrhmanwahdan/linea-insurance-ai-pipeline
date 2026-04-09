@@ -1,0 +1,93 @@
+flowchart TB
+    subgraph CENTRAL["🌐 Central Coordinator (Region-neutral)"]
+        AGG["CentralAggregator\nAggregate metrics only\nNo PII, no raw pixels"]
+        DASH["Audit Dashboard\nFederated Metrics Tab"]
+        ALERT["Alerting\nSilent region detection"]
+        AGG --> DASH
+        AGG --> ALERT
+    end
+
+    subgraph EG["🇪🇬 Egypt Node (EG)"]
+        EG_OCR["OCR + Layout\nPipeline"]
+        EG_SCHEMA["DocumentRecord\n(raw, with PII)"]
+        EG_CLASSIFY["FailureClassifier"]
+        EG_DIAGNOSIS["FailureDiagnosis"]
+        EG_SANITIZE["DocumentSanitizer\nHMAC-SHA256 with EG key"]
+        EG_ANON["AnonymizedRecord\n(hashed IDs only)"]
+        EG_GATE["ExportGateway\n(validate, log)"]
+        EG_SYNC["RegionalSyncClient\nmTLS → central"]
+
+        EG_OCR --> EG_SCHEMA
+        EG_SCHEMA --> EG_CLASSIFY
+        EG_CLASSIFY --> EG_DIAGNOSIS
+        EG_DIAGNOSIS --> EG_SANITIZE
+        EG_SANITIZE --> EG_ANON
+        EG_ANON --> EG_GATE
+        EG_GATE --> EG_SYNC
+    end
+
+    subgraph SA["🇸🇦 Saudi Arabia Node (SA)"]
+        SA_OCR["OCR + Layout\nPipeline"]
+        SA_SCHEMA["DocumentRecord\n(raw, with PII)"]
+        SA_CLASSIFY["FailureClassifier"]
+        SA_DIAGNOSIS["FailureDiagnosis"]
+        SA_SANITIZE["DocumentSanitizer\nHMAC-SHA256 with SA key"]
+        SA_ANON["AnonymizedRecord\n(hashed IDs only)"]
+        SA_GATE["ExportGateway\n(validate, log)"]
+        SA_SYNC["RegionalSyncClient\nmTLS → central"]
+
+        SA_OCR --> SA_SCHEMA
+        SA_SCHEMA --> SA_CLASSIFY
+        SA_CLASSIFY --> SA_DIAGNOSIS
+        SA_DIAGNOSIS --> SA_SANITIZE
+        SA_SANITIZE --> SA_ANON
+        SA_ANON --> SA_GATE
+        SA_GATE --> SA_SYNC
+    end
+
+    subgraph AE["🇦🇪 UAE Node (AE)"]
+        AE_OCR["OCR + Layout\nPipeline"]
+        AE_SCHEMA["DocumentRecord\n(raw, with PII)"]
+        AE_CLASSIFY["FailureClassifier"]
+        AE_DIAGNOSIS["FailureDiagnosis"]
+        AE_SANITIZE["DocumentSanitizer\nHMAC-SHA256 with AE key"]
+        AE_ANON["AnonymizedRecord\n(hashed IDs only)"]
+        AE_GATE["ExportGateway"]
+        AE_SYNC["RegionalSyncClient\nmTLS → central"]
+
+        AE_OCR --> AE_SCHEMA
+        AE_SCHEMA --> AE_CLASSIFY
+        AE_CLASSIFY --> AE_DIAGNOSIS
+        AE_DIAGNOSIS --> AE_SANITIZE
+        AE_SANITIZE --> AE_ANON
+        AE_ANON --> AE_GATE
+        AE_GATE --> AE_SYNC
+    end
+
+    subgraph DATA_FLOWS["Data Flow Classification"]
+        direction LR
+        RAW["🔴 Raw data\nPixels + PII\nNEVER crosses region"]
+        ANON_DATA["🟢 Anonymized metadata\nHashed IDs + metrics\nSafe to sync"]
+    end
+
+    EG_SYNC -->|"Anonymized batch\n(HTTPS + mTLS)"| AGG
+    SA_SYNC -->|"Anonymized batch\n(HTTPS + mTLS)"| AGG
+    AE_SYNC -->|"Anonymized batch\n(HTTPS + mTLS)"| AGG
+
+    note_eg["EG raw data stays\nin Egypt (PDPL)"]
+    note_sa["SA raw data stays\nin KSA (PDPL 2021)"]
+    note_ae["AE raw data stays\nin UAE (PDPL 2022)"]
+
+    EG_SCHEMA -.->|"NEVER exported"| note_eg
+    SA_SCHEMA -.->|"NEVER exported"| note_sa
+    AE_SCHEMA -.->|"NEVER exported"| note_ae
+
+    style CENTRAL fill:#e8f4f8,stroke:#2980b9,stroke-width:2px
+    style EG fill:#fef9e7,stroke:#f39c12,stroke-width:2px
+    style SA fill:#e8f8f5,stroke:#27ae60,stroke-width:2px
+    style AE fill:#f5eef8,stroke:#8e44ad,stroke-width:2px
+    style DATA_FLOWS fill:#f8f9fa,stroke:#dee2e6
+
+    style note_eg fill:#ffcdd2,stroke:#e53935,stroke-dasharray:5 5
+    style note_sa fill:#ffcdd2,stroke:#e53935,stroke-dasharray:5 5
+    style note_ae fill:#ffcdd2,stroke:#e53935,stroke-dasharray:5 5

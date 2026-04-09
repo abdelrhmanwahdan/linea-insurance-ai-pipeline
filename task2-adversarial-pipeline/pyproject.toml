@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "task2-adversarial-pipeline"
+version = "0.1.0"
+description = "Adversarial self-healing multi-agent pipeline for insurance claim adjudication"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.5",
+    "streamlit>=1.30",
+]
+
+[project.optional-dependencies]
+neo4j = [
+    "neo4j>=5.14",
+]
+llm = [
+    "anthropic>=0.25",
+    "openai>=1.12",
+]
+langgraph = [
+    "langgraph>=0.0.40",
+    "langchain-core>=0.1.30",
+]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+]
+all = [
+    "task2-adversarial-pipeline[neo4j,llm,langgraph,dev]",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["src/dashboard/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

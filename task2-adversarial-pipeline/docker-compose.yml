@@ -1,0 +1,113 @@
+version: "3.9"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Adversarial Self-Healing Pipeline — Docker Compose
+#
+# Services:
+#   neo4j   — Knowledge graph (Neo4j 5.x Community)
+#   app     — Pipeline application (Python 3.11)
+#   dash    — Streamlit healing dashboard
+#
+# Start everything:
+#   docker compose up
+#
+# Run tests inside the app container:
+#   docker compose run --rm app pytest
+#
+# Run a fixture:
+#   docker compose run --rm app python -m src.main --fixture impossible_age
+# ──────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Neo4j ──────────────────────────────────────────────────────────────────
+  neo4j:
+    image: neo4j:5.18-community
+    container_name: adversarial_neo4j
+    environment:
+      NEO4J_AUTH: "neo4j/pipeline_secret"
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*"
+      NEO4J_dbms_memory_heap_initial__size: "512m"
+      NEO4J_dbms_memory_heap_max__size: "1G"
+    ports:
+      - "7474:7474"   # Neo4j Browser
+      - "7687:7687"   # Bolt protocol
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - ./neo4j:/var/lib/neo4j/import:ro   # Cypher init files
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:7474"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ── Schema initialiser (runs once, then exits) ────────────────────────────
+  neo4j-init:
+    image: neo4j:5.18-community
+    container_name: adversarial_neo4j_init
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    volumes:
+      - ./neo4j:/cypher:ro
+    entrypoint: >
+      bash -c "
+        cypher-shell -a bolt://neo4j:7687 -u neo4j -p pipeline_secret
+          < /cypher/init_schema.cypher &&
+        cypher-shell -a bolt://neo4j:7687 -u neo4j -p pipeline_secret
+          < /cypher/seed_constraints.cypher &&
+        echo 'Neo4j schema and seed constraints applied.'
+      "
+    restart: on-failure
+
+  # ── Application ───────────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adversarial_app
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    environment:
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "neo4j"
+      NEO4J_PASSWORD: "pipeline_secret"
+      PYTHONPATH: "/app"
+    volumes:
+      - .:/app:ro
+    working_dir: /app
+    command: ["python", "-m", "src.main", "--run-all-fixtures", "--verbose"]
+
+  # ── Streamlit Healing Dashboard ───────────────────────────────────────────
+  dash:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adversarial_dashboard
+    depends_on:
+      - neo4j
+    environment:
+      NEO4J_URI: "bolt://neo4j:7687"
+      NEO4J_USER: "neo4j"
+      NEO4J_PASSWORD: "pipeline_secret"
+      PYTHONPATH: "/app"
+    volumes:
+      - .:/app:ro
+    working_dir: /app
+    command:
+      - streamlit
+      - run
+      - src/dashboard/healing_dashboard.py
+      - --server.port=8501
+      - --server.address=0.0.0.0
+      - --server.headless=true
+    ports:
+      - "8501:8501"
+
+volumes:
+  neo4j_data:
+  neo4j_logs:

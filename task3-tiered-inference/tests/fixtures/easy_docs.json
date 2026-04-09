@@ -1,0 +1,84 @@
+[
+  {
+    "document_id": "EASY-0001",
+    "tokens": [
+      {"token_id": "t001", "text": "مريض", "confidence": 0.97},
+      {"token_id": "t002", "text": "أحمد", "confidence": 0.96},
+      {"token_id": "t003", "text": "الرشيد", "confidence": 0.95},
+      {"token_id": "t004", "text": "تاريخ", "confidence": 0.98},
+      {"token_id": "t005", "text": "الميلاد", "confidence": 0.97},
+      {"token_id": "t006", "text": "1985-06-20", "confidence": 0.96},
+      {"token_id": "t007", "text": "رقم", "confidence": 0.98},
+      {"token_id": "t008", "text": "الوثيقة", "confidence": 0.97},
+      {"token_id": "t009", "text": "POL-2024-v3.2", "confidence": 0.94},
+      {"token_id": "t010", "text": "مبلغ", "confidence": 0.98},
+      {"token_id": "t011", "text": "المطالبة", "confidence": 0.97},
+      {"token_id": "t012", "text": "1500", "confidence": 0.95},
+      {"token_id": "t013", "text": "ريال", "confidence": 0.98},
+      {"token_id": "t014", "text": "الإجراء", "confidence": 0.96},
+      {"token_id": "t015", "text": "99213", "confidence": 0.97}
+    ],
+    "layout": {
+      "n_columns": 1,
+      "has_overlapping_stamps": false,
+      "has_tables": false,
+      "handwritten_ratio": 0.0
+    },
+    "language": {"p_arabic": 0.92, "p_english": 0.08},
+    "policy_ref": {
+      "extracted_ref": "POL-2024-v3.2",
+      "nearest_cosine_distance": 0.04
+    }
+  },
+  {
+    "document_id": "EASY-0002",
+    "tokens": [
+      {"token_id": "t001", "text": "Patient", "confidence": 0.97},
+      {"token_id": "t002", "text": "Sara", "confidence": 0.96},
+      {"token_id": "t003", "text": "Al-Dosari", "confidence": 0.94},
+      {"token_id": "t004", "text": "DOB", "confidence": 0.98},
+      {"token_id": "t005", "text": "1992-11-03", "confidence": 0.97},
+      {"token_id": "t006", "text": "Policy", "confidence": 0.98},
+      {"token_id": "t007", "text": "POL-2024-v2.8", "confidence": 0.95},
+      {"token_id": "t008", "text": "Claim", "confidence": 0.97},
+      {"token_id": "t009", "text": "2024-03-15", "confidence": 0.96},
+      {"token_id": "t010", "text": "Amount", "confidence": 0.98},
+      {"token_id": "t011", "text": "2200.00", "confidence": 0.95}
+    ],
+    "layout": {
+      "n_columns": 1,
+      "has_overlapping_stamps": false,
+      "has_tables": false,
+      "handwritten_ratio": 0.0
+    },
+    "language": {"p_arabic": 0.05, "p_english": 0.95},
+    "policy_ref": {
+      "extracted_ref": "POL-2024-v2.8",
+      "nearest_cosine_distance": 0.03
+    }
+  },
+  {
+    "document_id": "EASY-0003",
+    "tokens": [
+      {"token_id": "t001", "text": "مطالبة", "confidence": 0.96},
+      {"token_id": "t002", "text": "CLM-9901", "confidence": 0.95},
+      {"token_id": "t003", "text": "تاريخ", "confidence": 0.98},
+      {"token_id": "t004", "text": "2024-05-10", "confidence": 0.97},
+      {"token_id": "t005", "text": "الدواء", "confidence": 0.96},
+      {"token_id": "t006", "text": "أموكسيسيلين", "confidence": 0.92},
+      {"token_id": "t007", "text": "500", "confidence": 0.97},
+      {"token_id": "t008", "text": "مجم", "confidence": 0.98}
+    ],
+    "layout": {
+      "n_columns": 1,
+      "has_overlapping_stamps": false,
+      "has_tables": false,
+      "handwritten_ratio": 0.05
+    },
+    "language": {"p_arabic": 0.90, "p_english": 0.10},
+    "policy_ref": {
+      "extracted_ref": "POL-2024-v3.2",
+      "nearest_cosine_distance": 0.06
+    }
+  }
+]

@@ -1,0 +1,38 @@
+flowchart TD
+    DOC["Document Features\n{tokens, layout, language, policy_ref}"]
+
+    DOC --> OCR_SCORE["S_ocr = mean H(p_i)\nH(p) = −(p·log₂p + (1−p)·log₂(1−p))\nHigh when many tokens have low confidence"]
+    DOC --> LAY_SCORE["S_layout = multi_col·0.3 + stamps·0.3\n         + tables·0.2 + handwritten·0.2"]
+    DOC --> LANG_SCORE["S_language = 1 − max(p_arabic, p_english)\nPure single-language = 0\n50/50 mix = 0.5"]
+    DOC --> POL_SCORE["S_policy = 1.0 if no policy ref found\n         = cosine_dist(ref, nearest)\nif ref found"]
+
+    OCR_SCORE & LAY_SCORE & LANG_SCORE & POL_SCORE --> WEIGHTED
+
+    WEIGHTED["U = 0.35·S_ocr + 0.25·S_layout\n    + 0.15·S_language + 0.25·S_policy\nU ∈ [0, 1]"]
+
+    WEIGHTED --> CB_CHECK{"Circuit Breaker\nstate?"}
+
+    CB_CHECK -->|"OPEN"| VLM_FORCE["→ VLM Consensus\n(100% override)"]
+    CB_CHECK -->|"HALF_OPEN"| SPLIT["→ 50/50 split\n(alternating)"]
+    CB_CHECK -->|"CLOSED"| THRESHOLD
+
+    THRESHOLD{"U ≥ T ?\n(T ≈ 0.70)"}
+    THRESHOLD -->|"NO"| FAST["→ Fast Rail\nEasy doc"]
+    THRESHOLD -->|"YES"| VLM["→ VLM Consensus\nHard doc"]
+
+    subgraph CALIBRATION["Threshold Calibration (offline)"]
+        HOLDOUT["Labeled holdout set\n(1000 docs)"]
+        SORT["Sort by U descending"]
+        CAPTURE["Find T where top-(1−T)\nfraction captures 95%+ of errors"]
+        HOLDOUT --> SORT --> CAPTURE
+    end
+
+    subgraph DYNAMIC["Dynamic Adjustment (online)"]
+        OBS["Observed accuracy\nfrom Langfuse window"]
+        DELTA["ΔT = α·(target − observed)\nα = 0.10 learning rate"]
+        APPLY["new_T = old_T − ΔT\nClamped to [0.40, 0.90]"]
+        OBS --> DELTA --> APPLY
+    end
+
+    style CALIBRATION fill:#fff3e0,stroke:#f57c00
+    style DYNAMIC fill:#e8f4f8,stroke:#2980b9

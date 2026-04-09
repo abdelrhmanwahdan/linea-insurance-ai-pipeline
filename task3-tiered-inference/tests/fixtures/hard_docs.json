@@ -1,0 +1,78 @@
+[
+  {
+    "document_id": "HARD-0001",
+    "_description": "Multi-column layout with stamp overlap, mixed Arabic/English, no policy reference",
+    "tokens": [
+      {"token_id": "t001", "text": "Patient", "confidence": 0.42},
+      {"token_id": "t002", "text": "مريض", "confidence": 0.38},
+      {"token_id": "t003", "text": "Karim", "confidence": 0.31},
+      {"token_id": "t004", "text": "كريم", "confidence": 0.45},
+      {"token_id": "t005", "text": "DOB:", "confidence": 0.35},
+      {"token_id": "t006", "text": "تاريخ:", "confidence": 0.28},
+      {"token_id": "t007", "text": "2026-03-15", "confidence": 0.29},
+      {"token_id": "t008", "text": "Policy", "confidence": 0.44},
+      {"token_id": "t009", "text": "UNKNOWN", "confidence": 0.22}
+    ],
+    "layout": {
+      "n_columns": 2,
+      "has_overlapping_stamps": true,
+      "has_tables": false,
+      "handwritten_ratio": 0.35
+    },
+    "language": {"p_arabic": 0.51, "p_english": 0.49},
+    "policy_ref": {
+      "extracted_ref": null,
+      "nearest_cosine_distance": null
+    }
+  },
+  {
+    "document_id": "HARD-0002",
+    "_description": "Handwritten addendum with tables, low OCR confidence across all tokens",
+    "tokens": [
+      {"token_id": "t001", "text": "Claim", "confidence": 0.31},
+      {"token_id": "t002", "text": "مطالبة", "confidence": 0.27},
+      {"token_id": "t003", "text": "Amount:", "confidence": 0.33},
+      {"token_id": "t004", "text": "9OOOO.OO", "confidence": 0.18},
+      {"token_id": "t005", "text": "Procedure:", "confidence": 0.36},
+      {"token_id": "t006", "text": "9921?", "confidence": 0.25},
+      {"token_id": "t007", "text": "Date:", "confidence": 0.34},
+      {"token_id": "t008", "text": "?4-06-15", "confidence": 0.22}
+    ],
+    "layout": {
+      "n_columns": 2,
+      "has_overlapping_stamps": true,
+      "has_tables": true,
+      "handwritten_ratio": 0.70
+    },
+    "language": {"p_arabic": 0.48, "p_english": 0.52},
+    "policy_ref": {
+      "extracted_ref": "POL-??-v?",
+      "nearest_cosine_distance": 0.85
+    }
+  },
+  {
+    "document_id": "HARD-0003",
+    "_description": "Ghost OCR from ink stamp — all tokens from a different document bleed through",
+    "tokens": [
+      {"token_id": "t001", "text": "RECEIVED", "confidence": 0.24},
+      {"token_id": "t002", "text": "وصل", "confidence": 0.21},
+      {"token_id": "t003", "text": "HOSPITAL", "confidence": 0.19},
+      {"token_id": "t004", "text": "STAMP", "confidence": 0.25},
+      {"token_id": "t005", "text": "Patient", "confidence": 0.27},
+      {"token_id": "t006", "text": "Jones", "confidence": 0.23},
+      {"token_id": "t007", "text": "ID:", "confidence": 0.28},
+      {"token_id": "t008", "text": "PAT-0000", "confidence": 0.20}
+    ],
+    "layout": {
+      "n_columns": 1,
+      "has_overlapping_stamps": true,
+      "has_tables": false,
+      "handwritten_ratio": 0.10
+    },
+    "language": {"p_arabic": 0.30, "p_english": 0.55},
+    "policy_ref": {
+      "extracted_ref": null,
+      "nearest_cosine_distance": null
+    }
+  }
+]

@@ -1,0 +1,48 @@
+flowchart LR
+    subgraph DETECT["1. Detection"]
+        DOC["Claim Document"]
+        ADV["Adversary Agent\nattacks adjudication"]
+        ARB["Arbiter confirms\nfailure"]
+        DOC --> ADV --> ARB
+    end
+
+    subgraph ANALYZE["2. Analysis (Post-Mortem)"]
+        CLASSIFY["Classify failure type\n(OCR / RAG / Medical /\nTemporal / Financial)"]
+        COORDS["Extract affected\ncoordinates"]
+        ROOT["Generate root cause\nexplanation"]
+        PATTERN["Generalize to\nfailure pattern\n(NOT doc-specific)"]
+        CLASSIFY --> COORDS --> ROOT --> PATTERN
+    end
+
+    subgraph UPDATE["3. System Update"]
+        CYPHER["Generate new\nCypher constraint rule"]
+        NEO4J["Write rule to Neo4j\n:ConstraintRule node"]
+        VECTOR["Store pattern embedding\nin vector store"]
+        CYPHER --> NEO4J
+        PATTERN --> VECTOR
+    end
+
+    subgraph REMEDIATE["4. Targeted Remediation"]
+        RESCAN["Trigger VLM rescan\nof SPECIFIC coordinates\n(NOT whole batch)"]
+        REVALIDATE["Re-validate with\ncorrected data"]
+        RESCAN --> REVALIDATE
+    end
+
+    subgraph PROTECT["5. Future Protection"]
+        PRE_CHECK["New docs checked against\nvector store BEFORE pipeline"]
+        CONSTRAINT_CHECK["GraphValidator runs\nNEW constraint on every doc"]
+        PRE_CHECK --> PIPELINE["Pipeline continues\nwith pre-emptive protection"]
+        CONSTRAINT_CHECK --> PIPELINE
+    end
+
+    ARB --> ANALYZE
+    ANALYZE --> UPDATE
+    ANALYZE --> REMEDIATE
+    NEO4J --> PROTECT
+    VECTOR --> PROTECT
+
+    style DETECT fill:#fce4ec,stroke:#e53935
+    style ANALYZE fill:#fff3e0,stroke:#f57c00
+    style UPDATE fill:#e8f5e9,stroke:#388e3c
+    style REMEDIATE fill:#e3f2fd,stroke:#1976d2
+    style PROTECT fill:#f3e5f5,stroke:#7b1fa2

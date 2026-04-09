@@ -1,0 +1,30 @@
+graph LR
+    subgraph CORE["Core Domain Nodes"]
+        P["Patient\n─────────\nid\nname\ndob\ngender"]
+        POL["Policy\n─────────\nid\nversion\ntype\neffective_date\nexpiry_date\nrider_codes"]
+        C["Claim\n─────────\nid\ndate\namount\nprocedure_codes\ndosage_mg\nextracted_policy_version"]
+        D["Drug\n─────────\nname\nmax_daily_dose_mg\ncontraindications\ndrug_class"]
+        PR["Procedure\n─────────\ncode\nname\ntypical_cost_range_min\ntypical_cost_range_max"]
+        DX["Diagnosis\n─────────\nicd_code\nname\ntypical_treatments"]
+    end
+
+    subgraph HEALING["Self-Healing Node (grows over time)"]
+        CR["ConstraintRule\n─────────\nid\ncypher_query\ndescription\nconstraint_type\ncreated_by\ncreated_at\nseverity"]
+    end
+
+    P -->|"HAS_POLICY"| POL
+    P -->|"FILED_CLAIM"| C
+    C -->|"REFERENCES_POLICY"| POL
+    C -->|"INCLUDES_DRUG"| D
+    C -->|"FOR_PROCEDURE"| PR
+    C -->|"FOR_DIAGNOSIS"| DX
+    D -->|"CONTRAINDICATED_WITH"| D
+    DX -->|"TYPICAL_TREATMENT"| PR
+
+    CR -.->|"validates\n(runs against)"| C
+    CR -.->|"validates"| P
+    CR -.->|"validates"| D
+
+    style CORE fill:#e8f4f8,stroke:#2980b9
+    style HEALING fill:#fef9e7,stroke:#f39c12,stroke-width:2px
+    style CR fill:#ffd54f,stroke:#f57c00,stroke-width:2px

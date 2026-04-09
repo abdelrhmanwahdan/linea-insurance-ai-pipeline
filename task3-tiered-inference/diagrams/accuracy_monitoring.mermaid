@@ -1,0 +1,35 @@
+flowchart TD
+    subgraph PIPELINE["Pipeline (100k docs/day)"]
+        FAST["Fast Rail\nResults"]
+        VLM["VLM Consensus\nResults"]
+        MAN["Manual Review\nResults"]
+    end
+
+    FAST & VLM & MAN --> TRACE["LangfuseTracker\n.record(TraceRecord)\n{accuracy, uncertainty, cost, latency}"]
+
+    TRACE --> WINDOW["15-minute Window\nAggregation\n──────────────\n• accuracy: %passed\n• avg_uncertainty: mean U\n• vlm_ratio: % to VLM\n• cost_per_doc\n• avg_latency_ms"]
+
+    WINDOW --> DECAY["AccuracyDecayDetector\n──────────────────────\nEMA_t = α·acc_t + (1-α)·EMA_{t-1}\n\nslope = OLS fit over last 8 windows\n\nIf slope < -0.005: DEGRADING\nIf acc < 0.960:   DEGRADING\nIf acc < 0.950:   CRITICAL"]
+
+    DECAY --> ALERT{"Alert\nlevel?"}
+
+    ALERT -->|"OK"| NOOP["No action\nContinue monitoring"]
+    ALERT -->|"WARNING\nacc < 96%"| WARN_ACTION["Lower T by 0.03\nIncrease monitoring frequency\nSlack: #ops-warnings"]
+    ALERT -->|"CRITICAL\nacc < 95%"| CRIT_ACTION["Lower T by 0.05\nPage on-call: PagerDuty\nPre-trip circuit breaker"]
+
+    CRIT_ACTION --> CB_EVAL{"2 consecutive\nCRITICAL windows?"}
+    CB_EVAL -->|"YES"| CB_OPEN["Circuit Breaker → OPEN\nAll traffic to VLM\nPost-mortem activated"]
+    CB_EVAL -->|"NO"| WATCH["Watch next window"]
+
+    subgraph LANGFUSE_PROD["Langfuse Production (optional)"]
+        LF_TRACE["lf.trace(name='claim_adjudication')"]
+        LF_SPAN["trace.span(name='fast_rail' / 'vlm')"]
+        LF_SCORE["trace.score(name='validation', value=0/1)"]
+        LF_TRACE --> LF_SPAN --> LF_SCORE
+    end
+
+    TRACE -.->|"if LANGFUSE_KEY set"| LANGFUSE_PROD
+
+    style PIPELINE fill:#e8f5e9,stroke:#388e3c
+    style LANGFUSE_PROD fill:#fff3e0,stroke:#f57c00,stroke-dasharray:5 5
+    style CB_OPEN fill:#fce4ec,stroke:#e53935

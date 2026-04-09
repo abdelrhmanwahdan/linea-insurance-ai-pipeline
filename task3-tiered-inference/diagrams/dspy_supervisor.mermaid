@@ -1,0 +1,31 @@
+flowchart TD
+    JUNIOR["Junior Engineer\nruns DSPy Optimizer\n(MIPROv2 / BootstrapFewShot)"]
+
+    JUNIOR --> STEP["OptimizationStep\n{step, train_acc, val_acc,\ntextual_gradient, prompt_snippet}"]
+
+    STEP --> SUP["DSPySupervisor\n.record_step(step)"]
+
+    SUP --> OSC["check_oscillation()\nCount sign changes in Δacc\nover last 5 steps.\n>3 alternations → flag"]
+    SUP --> OVF["check_overfit()\ntrain_acc - val_acc > 0.05\n→ val/train divergence"]
+    SUP --> CIR["check_circular_gradient()\nJaccard(grad_t, grad_{t-1}) > 0.70\nfor 2 consecutive steps → recycled"]
+    SUP --> FAB["check_fabrication()\nPrompt snippet contains\nCLM-XXXX or PAT-XXXX\n→ training data leaked"]
+    SUP --> STAG["check_stagnation()\nNo improvement in\nlast 8 steps → stuck"]
+
+    OSC & OVF & CIR & FAB & STAG --> DRIFT{"Any\ndrift\ndetected?"}
+
+    DRIFT -->|"No"| CONTINUE["Continue optimization ✓"]
+
+    DRIFT -->|"Yes"| REPORT["InterventionReport\n──────────────────────\n• triggered_rules: [OSC_001...]\n• drift_types: [oscillating...]\n• severity: advisory/required/stop\n• recommended_checkpoint: step N\n• explanation_text (full math)\n• action_items: [ordered list]"]
+
+    REPORT --> EXPLAIN["GradientExplainer\n──────────────────────\nCIRCULAR:\n  Jaccard similarity shows gradients\n  are recycling. Reset to checkpoint.\nOVERFIT:\n  train-val gap = 10%. Reduce\n  few-shot examples to 3.\nOSCILLATING:\n  Loss bouncing ±14% per step.\n  Use more stable metric."]
+
+    EXPLAIN --> SEV{"Severity?"}
+
+    SEV -->|"advisory"| ADVISE["Log explanation\nJunior may continue\nwith awareness"]
+    SEV -->|"required"| REQUIRE["Halt optimization\nRevert to checkpoint N\nFix before continuing"]
+    SEV -->|"stop"| STOP["Halt immediately\nPrompt contains\ntraining data leak\nAudit and restart"]
+
+    style REPORT fill:#fff3e0,stroke:#f57c00
+    style EXPLAIN fill:#e3f2fd,stroke:#1976d2
+    style STOP fill:#fce4ec,stroke:#e53935
+    style CONTINUE fill:#e8f5e9,stroke:#388e3c

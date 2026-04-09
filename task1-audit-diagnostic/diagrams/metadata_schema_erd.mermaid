@@ -1,0 +1,139 @@
+erDiagram
+    DocumentRecord {
+        string document_id PK
+        string claim_id
+        string processing_region
+        string data_residency_zone
+        string pipeline_version
+        datetime created_at
+        string source_filename
+        int total_pages
+    }
+
+    PageRecord {
+        int page_number PK
+        string document_id FK
+        int width_px
+        int height_px
+        int dpi
+        bool has_stamps
+        bool has_handwriting
+        float rotation_angle
+    }
+
+    LayoutZone {
+        string zone_id PK
+        string page_fk FK
+        int column_index
+        bool is_rtl
+    }
+
+    BoundingBox {
+        float x_min
+        float y_min
+        float x_max
+        float y_max
+        int page_number
+        float confidence
+    }
+
+    SemanticToken {
+        string token_id PK
+        string page_fk FK
+        string zone_id FK
+        string raw_text
+        string corrected_text
+        string language
+        int reading_order_index
+        string extraction_method
+        float confidence
+    }
+
+    PolicyReference {
+        string policy_code
+        string plan_type
+        int effective_year
+        string rider_type
+        date effective_date
+        date expiry_date
+        float extraction_confidence
+    }
+
+    FailureDiagnosis {
+        string diagnosis_id PK
+        string document_id FK
+        string failure_type
+        string recommended_action
+        float confidence
+        datetime diagnosed_at
+        string pipeline_version
+    }
+
+    InputFailureReport {
+        string diagnosis_id FK
+        bool column_mixing_detected
+        bool stamp_interference
+        bool mixed_patient_data
+        float gore_score
+    }
+
+    IntelligenceFailureReport {
+        string diagnosis_id FK
+        bool temporal_inconsistency
+        float retrieval_confidence
+        string correct_policy_code
+    }
+
+    SpatialConflict {
+        string input_failure_id FK
+        string token_id_a FK
+        string token_id_b FK
+        float iou_score
+        string zone_a
+        string zone_b
+        string description
+    }
+
+    ReadingOrderViolation {
+        string input_failure_id FK
+        string token_id FK
+        int expected_index_min
+        int expected_index_max
+        int actual_index
+        string affected_zone
+    }
+
+    PolicyVersionMismatch {
+        string intel_failure_id FK
+        int year_delta
+        bool rider_mismatch
+        float severity
+    }
+
+    AnonymizedFailureRecord {
+        string hashed_document_id PK
+        string hashed_claim_id
+        string processing_region
+        string failure_type
+        string recommended_action
+        float gore_score
+        float retrieval_confidence
+        string pipeline_version
+        datetime diagnosed_at
+    }
+
+    DocumentRecord ||--o{ PageRecord : "has pages"
+    PageRecord ||--o{ LayoutZone : "contains zones"
+    PageRecord ||--o{ SemanticToken : "contains tokens"
+    LayoutZone ||--o| BoundingBox : "has bbox"
+    SemanticToken ||--|| BoundingBox : "has bbox"
+    SemanticToken }o--|| LayoutZone : "assigned to"
+    FailureDiagnosis }o--|| DocumentRecord : "diagnoses"
+    FailureDiagnosis ||--o| InputFailureReport : "has input details"
+    FailureDiagnosis ||--o| IntelligenceFailureReport : "has intel details"
+    InputFailureReport ||--o{ SpatialConflict : "lists conflicts"
+    InputFailureReport ||--o{ ReadingOrderViolation : "lists violations"
+    IntelligenceFailureReport ||--o| PolicyVersionMismatch : "describes mismatch"
+    PolicyVersionMismatch ||--|| PolicyReference : "doc_ref"
+    PolicyVersionMismatch ||--|| PolicyReference : "rag_ref"
+    FailureDiagnosis ||--o| AnonymizedFailureRecord : "exported as"

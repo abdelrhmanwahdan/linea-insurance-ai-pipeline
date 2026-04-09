@@ -1,0 +1,182 @@
+{
+  "_comment": "Synthetic insurance claim document — two-column Arabic/English form with intentional serialization gore",
+  "document_id": "d1a2b3c4-e5f6-7890-abcd-ef1234567890",
+  "claim_id": "CLM-EG-2024-087431",
+  "processing_region": "EG",
+  "data_residency_zone": "EG-CENTRAL",
+  "pipeline_version": "1.0.0",
+  "total_pages": 1,
+  "source_filename": "scan_20240315_087431.pdf",
+  "pages": [
+    {
+      "page_number": 1,
+      "width_px": 2480,
+      "height_px": 3508,
+      "dpi": 300,
+      "has_stamps": true,
+      "has_handwriting": true,
+      "rotation_angle": 0.8,
+      "zones": [],
+      "tokens": [
+        {
+          "token_id": "tok-0001",
+          "raw_text": "Mohamed",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.05, "y_min": 0.05, "x_max": 0.25, "y_max": 0.07, "page_number": 1, "confidence": 0.92},
+          "reading_order_index": 0,
+          "zone_id": "patient_info",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.92
+        },
+        {
+          "token_id": "tok-0002",
+          "raw_text": "El-Sayed",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.26, "y_min": 0.05, "x_max": 0.45, "y_max": 0.07, "page_number": 1, "confidence": 0.90},
+          "reading_order_index": 1,
+          "zone_id": "patient_info",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.90
+        },
+        {
+          "token_id": "tok-0003",
+          "raw_text": "محمد",
+          "corrected_text": null,
+          "language": "ar",
+          "bbox": {"x_min": 0.55, "y_min": 0.05, "x_max": 0.72, "y_max": 0.07, "page_number": 1, "confidence": 0.88},
+          "reading_order_index": 2,
+          "zone_id": "patient_info",
+          "extraction_method": "ocr_paddle",
+          "confidence": 0.88
+        },
+        {
+          "token_id": "tok-0004",
+          "raw_text": "السيد",
+          "corrected_text": null,
+          "language": "ar",
+          "bbox": {"x_min": 0.73, "y_min": 0.05, "x_max": 0.95, "y_max": 0.07, "page_number": 1, "confidence": 0.87},
+          "reading_order_index": 3,
+          "zone_id": "patient_info",
+          "extraction_method": "ocr_paddle",
+          "confidence": 0.87
+        },
+        {
+          "token_id": "tok-0005",
+          "raw_text": "DOB:",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.05, "y_min": 0.09, "x_max": 0.12, "y_max": 0.11, "page_number": 1, "confidence": 0.95},
+          "reading_order_index": 4,
+          "zone_id": "patient_info",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.95
+        },
+        {
+          "token_id": "tok-0006",
+          "raw_text": "1985-03-22",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.13, "y_min": 0.09, "x_max": 0.35, "y_max": 0.11, "page_number": 1, "confidence": 0.91},
+          "reading_order_index": 5,
+          "zone_id": "patient_info",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.91
+        },
+        {
+          "_comment": "Policy reference zone tokens",
+          "token_id": "tok-0010",
+          "raw_text": "POL-2018-RIDER-DENTAL",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.05, "y_min": 0.28, "x_max": 0.48, "y_max": 0.30, "page_number": 1, "confidence": 0.85},
+          "reading_order_index": 10,
+          "zone_id": "policy_ref",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.85
+        },
+        {
+          "token_id": "tok-0011",
+          "raw_text": "Effective:",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.05, "y_min": 0.31, "x_max": 0.18, "y_max": 0.33, "page_number": 1, "confidence": 0.93},
+          "reading_order_index": 11,
+          "zone_id": "policy_ref",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.93
+        },
+        {
+          "token_id": "tok-0012",
+          "raw_text": "2018-01-01",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.19, "y_min": 0.31, "x_max": 0.40, "y_max": 0.33, "page_number": 1, "confidence": 0.92},
+          "reading_order_index": 12,
+          "zone_id": "policy_ref",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.92
+        },
+        {
+          "_comment": "Diagnosis zone tokens",
+          "token_id": "tok-0020",
+          "raw_text": "Acute",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.05, "y_min": 0.42, "x_max": 0.20, "y_max": 0.44, "page_number": 1, "confidence": 0.89},
+          "reading_order_index": 20,
+          "zone_id": "diagnosis",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.89
+        },
+        {
+          "token_id": "tok-0021",
+          "raw_text": "periodontitis",
+          "corrected_text": "periodontitis",
+          "language": "en",
+          "bbox": {"x_min": 0.21, "y_min": 0.42, "x_max": 0.48, "y_max": 0.44, "page_number": 1, "confidence": 0.82},
+          "reading_order_index": 21,
+          "zone_id": "diagnosis",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.82
+        },
+        {
+          "_comment": "GORE TOKEN: This diagnosis token has a bbox that overlaps the patient_info zone — serialization gore",
+          "token_id": "tok-0022",
+          "raw_text": "التهاب",
+          "corrected_text": null,
+          "language": "ar",
+          "bbox": {"x_min": 0.55, "y_min": 0.05, "x_max": 0.70, "y_max": 0.08, "page_number": 1, "confidence": 0.45},
+          "reading_order_index": 22,
+          "zone_id": "diagnosis",
+          "extraction_method": "ocr_paddle",
+          "confidence": 0.45
+        },
+        {
+          "_comment": "Cost zone tokens",
+          "token_id": "tok-0030",
+          "raw_text": "Total:",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.05, "y_min": 0.82, "x_max": 0.18, "y_max": 0.84, "page_number": 1, "confidence": 0.96},
+          "reading_order_index": 30,
+          "zone_id": "cost",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.96
+        },
+        {
+          "token_id": "tok-0031",
+          "raw_text": "EGP 2,450.00",
+          "corrected_text": null,
+          "language": "en",
+          "bbox": {"x_min": 0.20, "y_min": 0.82, "x_max": 0.45, "y_max": 0.84, "page_number": 1, "confidence": 0.94},
+          "reading_order_index": 31,
+          "zone_id": "cost",
+          "extraction_method": "ocr_tesseract",
+          "confidence": 0.94
+        }
+      ]
+    }
+  ]
+}
